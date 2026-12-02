@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p scan-results
           status=0
-          "$GRYPE" sbom:scan-input/DXMirror-native.cdx.json --fail-on high \
+          "$GRYPE" sbom:scan-input/DXMirror-native.cdx.json --config build/grype.yaml --fail-on high --show-suppressed \
             --output table --output json=scan-results/grype.json || status=$?
           # One release exception for known native dependency findings.
           if [[ "$status" == 2 && "$GITHUB_REPOSITORY" == "dxox57/DXMirror" &&

@@ -1,0 +1,102 @@
+# These exceptions are limited to exact CPE matches at the bundled versions below.
+# Keep the suppressed findings visible in the scan output with --show-suppressed.
+# Any new CVE, package version, or non-CPE match remains subject to --fail-on high.
+ignore:
+  # In the bundled libplist 2.7.0 source, plist_from_bin rejects zero offset_size,
+  # and parse_dict_node rejects non-string keys before converting them to PLIST_KEY.
+  # NVD has no version bounds for these records, so Grype matches every version by CPE.
+  - vulnerability: CVE-2017-5835
+    package: {name: libplist, version: 2.7.0}
+    match-type: cpe-match
+    reason: "Bundled 2.7.0 rejects zero offset_size in plist_from_bin; the NVD CPE match has no version bounds."
+  - vulnerability: CVE-2017-5836
+    package: {name: libplist, version: 2.7.0}
+    match-type: cpe-match
+    reason: "Bundled 2.7.0 rejects non-string dict keys before PLIST_KEY conversion; the NVD CPE match has no version bounds."
+
+  # The NVD records use date strings as fixed versions, which cannot be compared
+  # with the semantic libaom version 3.15.3. DXMirror also accepts only H.264/H.265
+  # AirPlay video; UxPlay HLS/AV1 decoding is not enabled by DXMirror.
+  - vulnerability: CVE-2021-30473
+    package: {name: aomedia, version: 3.15.3}
+    match-type: cpe-match
+    reason: "CPE fix version is a date, not a libaom version; AV1 is outside DXMirror's enabled AirPlay codecs."
+  - vulnerability: CVE-2021-30474
+    package: {name: aomedia, version: 3.15.3}
+    match-type: cpe-match
+    reason: "CPE fix version is a date, not a libaom version; AV1 is outside DXMirror's enabled AirPlay codecs."
+  - vulnerability: CVE-2021-30475
+    package: {name: aomedia, version: 3.15.3}
+    match-type: cpe-match
+    reason: "CPE fix version is a date, not a libaom version; AV1 is outside DXMirror's enabled AirPlay codecs."
+
+  # GnuTLS is pulled in transitively with FFmpeg. DXMirror's UxPlay pipelines
+  # decode appsrc media and do not call GnuTLS TLS/DTLS protocol handlers.
+  - vulnerability: CVE-2026-33845
+    package: {name: gnutls, version: 3.8.14}
+    match-type: cpe-match
+    reason: "DTLS handshake code is not on DXMirror's enabled AirPlay media path."
+  - vulnerability: CVE-2026-1584
+    package: {name: gnutls, version: 3.8.14}
+    match-type: cpe-match
+    reason: "TLS ClientHello code is not on DXMirror's enabled AirPlay media path."
+  - vulnerability: CVE-2026-3833
+    package: {name: gnutls, version: 3.8.14}
+    match-type: cpe-match
+    reason: "GnuTLS certificate name-constraint validation is not used by DXMirror's enabled AirPlay media path."
+  - vulnerability: CVE-2025-32990
+    package: {name: gnutls, version: 3.8.14}
+    match-type: cpe-match
+    reason: "This CVE affects certtool; certtool is not staged in the DXMirror receiver."
+
+  # FFmpeg's optional SSH/SFTP protocols are not used: DXMirror feeds negotiated
+  # AAC/ALAC/H.264/H.265 data to decoder elements and never opens SSH/SFTP URLs.
+  - vulnerability: CVE-2026-55200
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SSH transport packet parsing is not called by DXMirror; no SSH client/server path is enabled."
+  - vulnerability: CVE-2026-55199
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SSH extension-message handling is not called by DXMirror; no SSH client/server path is enabled."
+  - vulnerability: CVE-2026-7598
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SSH password authentication is not called by DXMirror; no SSH client/server path is enabled."
+  - vulnerability: CVE-2026-66032
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SFTP public-key handling is not called by DXMirror; no SSH/SFTP URL path is enabled."
+  - vulnerability: CVE-2026-66033
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SSH cipher negotiation is not called by DXMirror; no SSH client/server path is enabled."
+  - vulnerability: CVE-2026-66034
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SFTP public-key handling is not called by DXMirror; no SSH/SFTP URL path is enabled."
+  - vulnerability: CVE-2026-66035
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SSH transport packet parsing is not called by DXMirror; no SSH client/server path is enabled."
+  - vulnerability: CVE-2026-58050
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SFTP public-key handling is not called by DXMirror; no SSH/SFTP URL path is enabled."
+  - vulnerability: CVE-2026-58051
+    package: {name: libssh2, version: 1.11.1}
+    match-type: cpe-match
+    reason: "SFTP public-key handling is not called by DXMirror; no SSH/SFTP URL path is enabled."
+
+  # UxPlay exposes only AAC-ELD and ALAC in its AirPlay audio renderer. The
+  # Speex decoder is therefore unreachable from DXMirror's receiver input.
+  - vulnerability: CVE-2026-116741
+    package: {name: speex, version: 1.2.1}
+    match-type: cpe-match
+    reason: "Speex decoding is not enabled; UxPlay accepts AAC-ELD and ALAC only."
+
+  # libssh is a transitive optional protocol library; the receiver never uses SSH.
+  - vulnerability: CVE-2026-59850
+    package: {name: libssh, version: 0.12.2}
+    match-type: cpe-match
+    reason: "SSH channel handling is not called by DXMirror; no SSH client/server path is enabled."
