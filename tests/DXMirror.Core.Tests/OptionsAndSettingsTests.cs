@@ -157,13 +157,47 @@ public class UxPlayCapabilitiesTests
 
 public class SettingsTests
 {
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("fr")]
+    public void Normalize_preserves_supported_languages(string language)
+    {
+        Assert.Equal(language, new AppSettings { Language = language }.Normalize().Language);
+    }
+
+    [Fact]
+    public void All_supported_languages_survive_normalization_and_override_system_language()
+    {
+        Assert.Equal(24, SupportedLanguages.All.Count);
+        Assert.Equal(24, SupportedLanguages.All.Select(item => item.Code).Distinct().Count());
+        var expected = "en de bg cs da el es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv".Split(' ').OrderBy(code => code);
+        Assert.Equal(expected, SupportedLanguages.All.Select(item => item.Code).OrderBy(code => code));
+        foreach (var language in SupportedLanguages.All)
+        {
+            Assert.Equal(language.Code, new AppSettings { Language = language.Code }.Normalize().Language);
+            Assert.Equal(language.Code, SupportedLanguages.Resolve(language.Code, System.Globalization.CultureInfo.GetCultureInfo("en-US")));
+        }
+    }
+
+    [Theory]
+    [InlineData("de-AT", "de")]
+    [InlineData("fr-CA", "fr")]
+    [InlineData("pt-BR", "pt")]
+    [InlineData("es-MX", "es")]
+    [InlineData("ja-JP", "en")]
+    public void Automatic_language_uses_system_ui_culture_or_english(string culture, string expected)
+    {
+        Assert.Equal(expected, SupportedLanguages.Resolve("auto", System.Globalization.CultureInfo.GetCultureInfo(culture)));
+    }
+
     [Fact]
     public void Normalize_clamps_out_of_range_values()
     {
         var s = new AppSettings
         {
             MaxWidth = 99999, MaxHeight = 1, MaxFps = 144, Volume = double.NaN, AudioLatencyMs = 1,
-            AvSyncOffsetMs = 99999, ConnectionTimeoutSeconds = -5, Theme = "neon", Language = "fr",
+            AvSyncOffsetMs = 99999, ConnectionTimeoutSeconds = -5, Theme = "neon", Language = "zz",
             VideoRenderer = "opengl", Scaling = "zoom", LogLevel = "trace",
         }.Normalize();
         Assert.Equal(3840, s.MaxWidth);

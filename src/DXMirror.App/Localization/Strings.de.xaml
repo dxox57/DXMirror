@@ -136,7 +136,7 @@
     <sys:String x:Key="S.Opt.FullscreenOnConnect" xml:space="preserve">Bei Verbindung automatisch Vollbild</sys:String>
     <sys:String x:Key="S.Opt.H265" xml:space="preserve">HEVC / H.265 erlauben (für 4K)</sys:String>
     <sys:String x:Key="S.Opt.HardwareAcceleration" xml:space="preserve">Hardwarebeschleunigung (GPU-Decodierung)</sys:String>
-    <sys:String x:Key="S.Opt.LangAuto" xml:space="preserve">Automatisch (wie bei der Installation gewählt)</sys:String>
+    <sys:String x:Key="S.Opt.LangAuto" xml:space="preserve">Automatisch (Windows-Anzeigesprache)</sys:String>
     <sys:String x:Key="S.Opt.Light" xml:space="preserve">Hell</sys:String>
     <sys:String x:Key="S.Opt.LogDebug" xml:space="preserve">Ausführlich (Debug)</sys:String>
     <sys:String x:Key="S.Opt.LogInfo" xml:space="preserve">Normal</sys:String>

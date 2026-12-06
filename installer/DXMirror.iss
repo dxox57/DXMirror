@@ -1,8 +1,8 @@
 ﻿; DXMirror installer (Inno Setup 6). Built by build\build.ps1:
-;   ISCC /DAppVersion=0.3.1 /DPublishDir=..\artifacts\publish installer\DXMirror.iss
+;   ISCC /DAppVersion=0.3.2 /DPublishDir=..\artifacts\publish installer\DXMirror.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.3.2"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"
@@ -75,10 +75,6 @@ Name: "autostart"; Description: "{cm:AutostartTask}"; Flags: unchecked
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-
-[INI]
-; language chosen in Setup; DXMirror uses it while its own language setting is "Automatic"
-Filename: "{app}\install.ini"; Section: "Setup"; Key: "Language"; String: "{language}"; Flags: uninsdeletesection
 
 [Icons]
 Name: "{group}\DXMirror"; Filename: "{app}\DXMirror.exe"

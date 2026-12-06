@@ -1,4 +1,4 @@
-﻿DXMirror 0.3.1 – AirPlay-Empfänger für Windows
+﻿DXMirror 0.3.2 – AirPlay-Empfänger für Windows
 ==============================================
 
 DEUTSCH
@@ -12,7 +12,7 @@ Voraussetzungen
   Download-Knopf. Download: https://support.apple.com/de-de/106380
 
 Installation
-1. DXMirror-Setup-0.3.1-x64.exe starten.
+1. DXMirror-Setup-0.3.2-x64.exe starten.
 2. Erscheint „Der Computer wurde durch Windows geschützt“ (SmartScreen): auf „Weitere
    Informationen“ und dann „Trotzdem ausführen“ klicken. Das kommt, weil das Programm nicht
    digital signiert ist.
@@ -43,7 +43,7 @@ Requirements
   Download: https://support.apple.com/en-us/106380
 
 Installation
-1. Run DXMirror-Setup-0.3.1-x64.exe.
+1. Run DXMirror-Setup-0.3.2-x64.exe.
 2. If "Windows protected your PC" (SmartScreen) appears, click "More info" and then "Run anyway".
    This appears because the program is not digitally signed.
 3. Choose the language (Deutsch/English). DXMirror is installed for your user only; no

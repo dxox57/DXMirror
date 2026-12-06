@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 – 2026-12-06
+
+- Oberfläche in 24 EU-Sprachen mit automatischer Auswahl der Windows-Anzeigesprache.
+- Englische und deutsche README sowie Prüfung der Übersetzungen in der CI.
+
 ## 0.3.1 – 2026-11-26
 
 ### Fehlerbehebungen

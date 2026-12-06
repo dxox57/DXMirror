@@ -13,7 +13,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\DXMirror.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <Version>0.3.1</Version>
+    <Version>0.3.2</Version>
     <Product>DXMirror</Product>
     <Company>DXMirror</Company>
     <Description>AirPlay receiver for Windows (based on UxPlay)</Description>
@@ -23,7 +23,7 @@
     <PublishSingleFile>false</PublishSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>en;de;bg;cs;da;el;es;et;fi;fr;ga;hr;hu;it;lt;lv;mt;nl;pl;pt;ro;sk;sl;sv</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
