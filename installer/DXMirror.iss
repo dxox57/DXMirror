@@ -1,8 +1,8 @@
 ﻿; DXMirror installer (Inno Setup 6). Built by build\build.ps1:
-;   ISCC /DAppVersion=0.3.1 /DPublishDir=..\artifacts\publish installer\DXMirror.iss
+;   ISCC /DAppVersion=0.3.2 /DPublishDir=..\artifacts\publish installer\DXMirror.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.3.2"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"
