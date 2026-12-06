@@ -13,7 +13,7 @@ public sealed class AppSettings
 
     // ---------------- General ----------------
     public string DeviceName { get; set; } = DefaultDeviceName();
-    /// <summary>"auto", "de" or "en".</summary>
+    /// <summary>"auto", "en", "de" or "fr".</summary>
     public string Language { get; set; } = "auto";
     /// <summary>"system", "light" or "dark".</summary>
     public string Theme { get; set; } = "system";
@@ -93,7 +93,7 @@ public sealed class AppSettings
     public AppSettings Normalize()
     {
         DeviceName = DeviceNameRules.Sanitize(DeviceName);
-        Language = Language is "de" or "en" ? Language : "auto";
+        Language = Language is "de" or "en" or "fr" ? Language : "auto";
         Theme = Theme is "light" or "dark" ? Theme : "system";
 
         ConnectionTimeoutSeconds = Math.Clamp(ConnectionTimeoutSeconds, 0, 300);

@@ -157,13 +157,22 @@ public class UxPlayCapabilitiesTests
 
 public class SettingsTests
 {
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("fr")]
+    public void Normalize_preserves_supported_languages(string language)
+    {
+        Assert.Equal(language, new AppSettings { Language = language }.Normalize().Language);
+    }
+
     [Fact]
     public void Normalize_clamps_out_of_range_values()
     {
         var s = new AppSettings
         {
             MaxWidth = 99999, MaxHeight = 1, MaxFps = 144, Volume = double.NaN, AudioLatencyMs = 1,
-            AvSyncOffsetMs = 99999, ConnectionTimeoutSeconds = -5, Theme = "neon", Language = "fr",
+            AvSyncOffsetMs = 99999, ConnectionTimeoutSeconds = -5, Theme = "neon", Language = "zz",
             VideoRenderer = "opengl", Scaling = "zoom", LogLevel = "trace",
         }.Normalize();
         Assert.Equal(3840, s.MaxWidth);

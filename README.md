@@ -1,5 +1,66 @@
 # DXMirror – AirPlay Receiver for Windows
 
+[English](#english) · [Deutsch](#deutsch)
+
+## English
+
+DXMirror turns a Windows PC into an AirPlay receiver on your local network. Mirror an iPhone screen with audio or play AirPlay audio from apps such as Music. No iPhone app, cloud service or account is required.
+
+> **Status: 0.3.1** – built and tested on Windows 11 with iPhone 16 Pro and iPhone 15 Pro Max (mirroring, audio and recording). See [TESTING.md](TESTING.md) for other devices and Windows versions.
+
+### Features
+
+| Area | Support |
+|---|---|
+| Screen mirroring | [UxPlay](https://github.com/FDH2/UxPlay) 1.74, H.264 and optional H.265 |
+| Mirroring audio | AAC-ELD, approximately 0.5 seconds of delay; optional timestamp synchronisation |
+| Audio without video | ALAC/AAC through the same receiver, with an optional audio-only mode |
+| Device discovery | Apple Bonjour; DXMirror warns and links to the download when missing |
+| Recording | MP4 video and AAC audio, with a selectable folder |
+| Video | GStreamer with Direct3D 11 hardware decoding and software fallback; Direct3D 11/12 display and full screen |
+| Audio output | WASAPI, selectable output device and per-app volume/mute |
+| Interface | Light/dark theme, English, German and French, automatic Windows display language, system tray and autostart |
+| Security and diagnostics | Local operation, firewall rules for private networks, no telemetry, redacted logs and diagnostic ZIP |
+
+### Requirements
+
+- 64-bit Windows 10 version 1809 or later, or Windows 11.
+- Direct3D 11 graphics for hardware decoding; software decoding is available as a fallback.
+- PC and iPhone on the same Wi-Fi or LAN with the **Private** network profile. Guest networks with client isolation prevent discovery.
+- An iPhone with AirPlay screen mirroring. Verified devices and versions are listed in [TESTING.md](TESTING.md).
+
+### Installation
+
+1. Download `DXMirror-Setup-<version>-x64.exe` from [Releases](https://github.com/dxox57/DXMirror/releases), or build it as described in [BUILD.md](BUILD.md). Installation is per user under `%LOCALAPPDATA%\Programs\DXMirror` and does not require administrator rights.
+2. Keep the **Create Windows Firewall rules** task selected and confirm the Windows prompt for `netsh`. Rules apply only to the bundled receiver on private networks. DXMirror can offer this again later if declined.
+3. Start DXMirror. The installer includes .NET and GStreamer.
+
+### Usage
+
+1. Start DXMirror; the receiver starts automatically unless disabled in settings.
+2. On the iPhone, open **Control Centre → Screen Mirroring** and select **DXMirror – <PC name>**.
+3. Use **F11** for full screen and **Esc** to leave it. Disconnect ends the session; stopping the receiver makes it unavailable.
+4. For audio only, select DXMirror from the AirPlay menu in Music or Control Centre.
+
+Closing the window keeps DXMirror in the system tray by default. Exit from the tray menu.
+
+### If the iPhone cannot find DXMirror
+
+- Set up firewall rules from **Diagnostics** and check that the network profile is **Private**.
+- Put both devices on the same network. Avoid guest networks, an iPhone VPN and access point/client isolation.
+- If multiple network adapters are present, select the Wi-Fi or Ethernet adapter under **Settings → Connection**.
+- Stop other AirPlay receivers that may occupy the ports. If DXMirror reports a discovery conflict, close the named program.
+
+### Licence
+
+DXMirror is licensed under the **GNU GPL v3** ([LICENSE](LICENSE)) and includes UxPlay. Licences for bundled components are installed under `receiver\licenses`; DXMirror's UxPlay changes are in `third_party/uxplay/dxmirror-uxplay.patch`.
+
+Apple requires a FairPlay key exchange for screen mirroring. UxPlay includes a reimplementation (playfair), which DXMirror uses unchanged for connection setup. It does not decrypt DRM-protected video. Whether this use is permitted for your purpose and jurisdiction is for you to determine; this is not legal advice.
+
+AirPlay, iPhone and iOS are trademarks of Apple Inc. DXMirror is not an Apple product and is neither endorsed nor certified by Apple.
+
+## Deutsch
+
 DXMirror macht einen Windows-PC zu einem AirPlay-Empfänger im lokalen Netzwerk:
 iPhone-Bildschirmsynchronisierung mit gleichzeitigem Ton sowie reines AirPlay-Audio (z. B. aus der Musik-App).
 Auf dem iPhone ist keine zusätzliche App nötig, es gibt keine Cloud und kein Konto.
@@ -7,7 +68,7 @@ Auf dem iPhone ist keine zusätzliche App nötig, es gibt keine Cloud und kein K
 > **Status: 0.3.1** – gebaut und getestet unter Windows 11 mit iPhone 16 Pro und iPhone 15 Pro Max
 > (Spiegelung, Ton, Aufnahme). Weitere Geräte und Windows-Versionen siehe [TESTING.md](TESTING.md).
 
-## Funktionen
+### Funktionen
 
 | Bereich | Umsetzung |
 |---|---|
@@ -19,11 +80,11 @@ Auf dem iPhone ist keine zusätzliche App nötig, es gibt keine Cloud und kein K
 | Video-Decodierung | GStreamer `decodebin` → Direct3D-11-Hardwaredecoder, Software-Fallback `avdec_h264` |
 | Darstellung | Direct3D 11/12 direkt in das DXMirror-Fenster, Vollbild (F11 / Esc) |
 | Audio-Ausgabe | WASAPI, wählbares Ausgabegerät, Lautstärke/Stumm nur für DXMirror |
-| Bedienung | Windows-11-Stil, Hell/Dunkel, Deutsch/Englisch, Infobereich (Tray), Autostart |
+| Bedienung | Windows-11-Stil, Hell/Dunkel, Deutsch/Englisch/Französisch mit automatischer Windows-Sprachauswahl, Infobereich (Tray), Autostart |
 | Sicherheit | nur lokal, Firewall-Regeln nur für private Netzwerke, keine Telemetrie |
 | Diagnose | Protokolle mit Schwärzung von Schlüsseln/Passwörtern, Ressourcenanzeige, Diagnose-ZIP |
 
-## Systemanforderungen
+### Systemanforderungen
 
 - Windows 10 (1809 oder neuer) oder Windows 11, 64 Bit
 - Grafikkarte mit Direct3D 11 (für Hardware-Decodierung; sonst Software-Decodierung)
@@ -31,7 +92,7 @@ Auf dem iPhone ist keine zusätzliche App nötig, es gibt keine Cloud und kein K
 - iPhone mit iOS, das AirPlay-Bildschirmsynchronisierung anbietet (welche Versionen tatsächlich
   funktionieren, wird in [TESTING.md](TESTING.md) nach echten Tests eingetragen)
 
-## Installation
+### Installation
 
 1. `DXMirror-Setup-<Version>-x64.exe` ausführen (Ergebnis von `build\build.cmd`, siehe [BUILD.md](BUILD.md)).
    DXMirror wird **nur für den aktuellen Benutzer** installiert (`%LOCALAPPDATA%\Programs\DXMirror`), dafür
@@ -41,7 +102,7 @@ Auf dem iPhone ist keine zusätzliche App nötig, es gibt keine Cloud und kein K
    Receiver und nur in privaten Netzwerken. Wird die Abfrage abgelehnt, bietet DXMirror es später erneut an.
 3. DXMirror starten. Eine .NET- oder GStreamer-Installation ist nicht nötig, alles ist enthalten.
 
-## Bedienung
+### Bedienung
 
 1. DXMirror starten – der Empfänger startet automatisch (abschaltbar).
 2. Auf dem iPhone: **Kontrollzentrum → Bildschirmsynchronisierung → „DXMirror – <PC-Name>“**.
@@ -54,7 +115,7 @@ und DXMirror als Lautsprecher auswählen.
 Schließen des Fensters lässt DXMirror standardmäßig im Infobereich weiterlaufen; beenden über das
 Tray-Menü → „Beenden“.
 
-## Wenn das iPhone DXMirror nicht findet
+### Wenn das iPhone DXMirror nicht findet
 
 - **Diagnose → Firewall-Regeln einrichten** (UAC-Abfrage) und Netzwerkprofil prüfen (muss „Private“ sein).
 - iPhone und PC im selben Netz? Kein Gast-WLAN, kein VPN auf dem iPhone, kein „AP/Client Isolation“.
@@ -64,7 +125,7 @@ Tray-Menü → „Beenden“.
 - Zeigt die Übersicht eine gelbe Warnung („Die Erkennung wird blockiert von: …“), das genannte Programm
   beenden (z. B. TeamViewer belegt den Erkennungs-Port 5353).
 
-## Lizenz
+### Lizenz
 
 DXMirror steht unter der **GNU GPL v3** ([LICENSE](LICENSE)), weil es UxPlay (GPL-3.0) als Receiver-Kern
 verwendet und mitliefert. Die Lizenztexte aller mitgelieferten Komponenten liegen im Installationsordner

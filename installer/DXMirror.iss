@@ -76,10 +76,6 @@ Name: "autostart"; Description: "{cm:AutostartTask}"; Flags: unchecked
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-[INI]
-; language chosen in Setup; DXMirror uses it while its own language setting is "Automatic"
-Filename: "{app}\install.ini"; Section: "Setup"; Key: "Language"; String: "{language}"; Flags: uninsdeletesection
-
 [Icons]
 Name: "{group}\DXMirror"; Filename: "{app}\DXMirror.exe"
 Name: "{autodesktop}\DXMirror"; Filename: "{app}\DXMirror.exe"; Tasks: desktopicon
