@@ -60,7 +60,15 @@ public sealed class MainViewModel : ObservableObject
         _host.NetworkChanged += () => _ui.InvokeAsync(UpdateNetwork);
         _host.Log.EntryAdded += e => _ui.InvokeAsync(() => AddLogLine(e));
         foreach (var e in _host.Log.Recent()) AddLogLine(e);
-        Loc.LanguageChanged += () => { ApplySnapshot(_snapshot); UpdateNetwork(); };
+        Loc.LanguageChanged += () =>
+        {
+            ApplySnapshot(_snapshot);
+            UpdateNetwork();
+            OnPropertyChanged(nameof(RecordButtonText));
+            UpdateRecordingText();
+            if (DiscoveryWarning.Length > 0) _ = RunDiscoveryCheckAsync();
+            if (DiagnosticsVisible) RefreshDiagnosticsCommand.Execute(null);
+        };
 
         _tick = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => OnTick(), _ui);
         _tick.Start();

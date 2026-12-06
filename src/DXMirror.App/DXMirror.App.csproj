@@ -23,7 +23,7 @@
     <PublishSingleFile>false</PublishSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <SatelliteResourceLanguages>en;de;fr</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>en;de;bg;cs;da;el;es;et;fi;fr;ga;hr;hu;it;lt;lv;mt;nl;pl;pt;ro;sk;sl;sv</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>

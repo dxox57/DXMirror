@@ -110,7 +110,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     private void RebuildOptionLists()
     {
-        Fill(Languages, ("auto", Loc.Get("Opt.LangAuto")), ("en", "English"), ("de", "Deutsch"), ("fr", "Français"));
+        Fill(Languages, new[] { ("auto", Loc.Get("Opt.LangAuto")) }
+            .Concat(SupportedLanguages.All.Select(language => (language.Code, language.Name))).ToArray());
         Fill(Themes, ("system", Loc.Get("Opt.System")), ("light", Loc.Get("Opt.Light")), ("dark", Loc.Get("Opt.Dark")));
         Fill(Resolutions, ("1280x720", "1280 × 720 (720p)"), ("1920x1080", "1920 × 1080 (1080p)"), ("2560x1440", "2560 × 1440"), ("3840x2160", "3840 × 2160 (4K, H.265)"));
         Fill(FrameRates, ("30", "30 FPS"), ("60", "60 FPS"));

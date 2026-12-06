@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using DXMirror.Core.Settings;
 
 namespace DXMirror.App.Infrastructure;
 
@@ -17,10 +18,7 @@ public static class Loc
     // Capture the Windows UI culture before Apply changes the default UI culture.
     private static readonly CultureInfo SystemUiCulture = CultureInfo.CurrentUICulture;
 
-    public static string Resolve(string setting) =>
-        setting is "de" or "en" or "fr"
-            ? setting
-            : SystemUiCulture.TwoLetterISOLanguageName is "de" or "fr" ? SystemUiCulture.TwoLetterISOLanguageName : "en";
+    public static string Resolve(string setting) => SupportedLanguages.Resolve(setting, SystemUiCulture);
 
     public static void Apply(string setting)
     {

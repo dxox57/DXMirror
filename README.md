@@ -19,7 +19,7 @@ DXMirror turns a Windows PC into an AirPlay receiver on your local network. Mirr
 | Recording | MP4 video and AAC audio, with a selectable folder |
 | Video | GStreamer with Direct3D 11 hardware decoding and software fallback; Direct3D 11/12 display and full screen |
 | Audio output | WASAPI, selectable output device and per-app volume/mute |
-| Interface | Light/dark theme, English, German and French, automatic Windows display language, system tray and autostart |
+| Interface | Light/dark theme, 24 EU languages with automatic Windows display language selection, system tray and autostart |
 | Security and diagnostics | Local operation, firewall rules for private networks, no telemetry, redacted logs and diagnostic ZIP |
 
 ### Requirements
@@ -80,7 +80,7 @@ Auf dem iPhone ist keine zusätzliche App nötig, es gibt keine Cloud und kein K
 | Video-Decodierung | GStreamer `decodebin` → Direct3D-11-Hardwaredecoder, Software-Fallback `avdec_h264` |
 | Darstellung | Direct3D 11/12 direkt in das DXMirror-Fenster, Vollbild (F11 / Esc) |
 | Audio-Ausgabe | WASAPI, wählbares Ausgabegerät, Lautstärke/Stumm nur für DXMirror |
-| Bedienung | Windows-11-Stil, Hell/Dunkel, Deutsch/Englisch/Französisch mit automatischer Windows-Sprachauswahl, Infobereich (Tray), Autostart |
+| Bedienung | Windows-11-Stil, Hell/Dunkel, 24 EU-Sprachen mit automatischer Windows-Sprachauswahl, Infobereich (Tray), Autostart |
 | Sicherheit | nur lokal, Firewall-Regeln nur für private Netzwerke, keine Telemetrie |
 | Diagnose | Protokolle mit Schwärzung von Schlüsseln/Passwörtern, Ressourcenanzeige, Diagnose-ZIP |
 

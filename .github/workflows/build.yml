@@ -39,6 +39,8 @@ jobs:
             throw "Release tag $env:RELEASE_TAG must match v$version"
           }
           "value=$version" >> $env:GITHUB_OUTPUT
+      - name: Validate translations
+        run: python tools/strings.py --check
       - name: Audit NuGet dependencies
         run: dotnet restore DXMirror.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low '-warnaserror:NU1900;NU1902;NU1903;NU1904;NU1905'
       - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
