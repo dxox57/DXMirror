@@ -2,6 +2,12 @@
 # Keep the suppressed findings visible in the scan output with --show-suppressed.
 # Any new CVE, package version, or non-CPE match remains subject to --fail-on high.
 ignore:
+  # This version label is only emitted after building and hashing the staged
+  # DLL with the upstream CVE-2026-137992 fix. All other expat findings remain visible.
+  - vulnerability: CVE-2026-137992
+    package: {name: libexpat, version: 2.11.0+dxmirror.cve2026137992}
+    match-type: cpe-match
+    reason: "DXMirror rebuilt expat 2.11.0 with upstream fix ae1ada35 for CVE-2026-137992."
   # In the bundled libplist 2.7.0 source, plist_from_bin rejects zero offset_size,
   # and parse_dict_node rejects non-string keys before converting them to PLIST_KEY.
   # NVD has no version bounds for these records, so Grype matches every version by CPE.

@@ -1,6 +1,7 @@
 """Inventory the native receiver and check advisories for the exact UxPlay build."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -63,6 +64,15 @@ def native_sbom(receiver):
                 entry_version, marker, suffix = rest.partition("?")
                 if entry_version == entry["version"]:
                     identifiers.add((entry["name"], "purl", f"{prefix}@{upstream}{marker}{suffix}"))
+        patched_expat = False
+        marker = receiver / "licenses/expat-CVE-2026-137992.sha256"
+        if base == "mingw-w64-expat" and marker.exists():
+            if installed_version != "2.11.0-1":
+                raise ValueError("Unexpected expat version for backport")
+            digest = hashlib.sha256((receiver / "bin/libexpat-1.dll").read_bytes()).hexdigest()
+            if marker.read_text().strip() != digest:
+                raise ValueError("Backported expat DLL checksum mismatch")
+            patched_expat = True
         if base == "mingw-w64-gstreamer" or base.startswith("mingw-w64-gst-"):
             identifiers.add(("gstreamer", "cpe", GSTREAMER_CPE + upstream))
         if not identifiers:
@@ -70,7 +80,7 @@ def native_sbom(receiver):
             identifiers.add((package, None, None))
         for index, (name, kind, identifier) in enumerate(sorted(identifiers)):
             component = {
-                "type": "library", "name": name, "version": upstream,
+                "type": "library", "name": name, "version": upstream + ("+dxmirror.cve2026137992" if patched_expat else ""),
                 "bom-ref": f"{package}:{index}",
                 "properties": [
                     {"name": "msys2:pkgbase", "value": base},
@@ -78,6 +88,9 @@ def native_sbom(receiver):
                     {"name": "dxmirror:msys2-version", "value": installed_version},
                 ],
             }
+            if patched_expat:
+                component["properties"].append({"name": "dxmirror:backport", "value": "CVE-2026-137992:ae1ada35c87169f48202ac37b007c27c92cc5a61"})
+                component["hashes"] = [{"alg": "SHA-256", "content": digest}]
             if kind:
                 component[kind] = identifier
             components.append(component)

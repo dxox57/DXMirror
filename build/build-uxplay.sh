@@ -136,6 +136,32 @@ while ((${#queue[@]})); do
 done
 echo "    ${#SEEN[@]} DLLs bundled"
 
+# MSYS2 2.11.0-1 predates the upstream fix for CVE-2026-137992. Build the
+# exact 2.11.0 source with that backport and replace only the staged DLL.
+if [[ "$(pacman -Q mingw-w64-ucrt-x86_64-expat | awk '{print $2}')" == "2.11.0-1" && -f "$STAGE/bin/libexpat-1.dll" ]]; then
+  expat_dir="$WORK/expat-2.11.0"
+  if [[ ! -d "$expat_dir/.git" ]]; then
+    git init -q "$expat_dir"
+    git -C "$expat_dir" remote add origin https://github.com/libexpat/libexpat.git
+  fi
+  git -C "$expat_dir" fetch -q --depth 1 origin bbdb35e85b68284cb20ad8876c56e9b80175babb
+  git -C "$expat_dir" checkout -q -f --detach FETCH_HEAD
+  [[ "$(git -C "$expat_dir" rev-parse HEAD)" == bbdb35e85b68284cb20ad8876c56e9b80175babb ]]
+  git -C "$expat_dir" apply --check "$ROOT/third_party/expat/CVE-2026-137992.patch"
+  git -C "$expat_dir" apply "$ROOT/third_party/expat/CVE-2026-137992.patch"
+  rm -rf "$WORK/expat-build"
+  cmake -G Ninja -S "$expat_dir/expat" -B "$WORK/expat-build" \
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_DLL_NAME_WITH_SOVERSION=ON \
+    -DEXPAT_BUILD_EXAMPLES=OFF -DEXPAT_BUILD_TESTS=ON
+  cmake --build "$WORK/expat-build"
+  ctest --test-dir "$WORK/expat-build" --output-on-failure
+  test -f "$WORK/expat-build/libexpat-1.dll"
+  cp "$WORK/expat-build/libexpat-1.dll" "$STAGE/bin/libexpat-1.dll"
+  sha256sum "$STAGE/bin/libexpat-1.dll" | awk '{print $1}' > "$STAGE/licenses/expat-CVE-2026-137992.sha256"
+  mkdir -p "$STAGE/licenses/expat"
+  cp "$expat_dir/expat/COPYING" "$STAGE/licenses/expat/COPYING"
+fi
+
 echo "==> Licenses"
 cp "$WORK/UxPlay/LICENSE" "$STAGE/licenses/UxPlay-GPL-3.0.txt"
 for pkg in gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav ffmpeg openssl libplist glib2; do
@@ -146,7 +172,9 @@ pacman -Q > "$STAGE/licenses/msys2-package-versions.txt"
 cat > "$STAGE/licenses/SOURCES.txt" <<EOF
 UxPlay source: $UXPLAY_REPO commit $UXPLAY_COMMIT
 DXMirror changes to UxPlay: third_party/uxplay/dxmirror-uxplay.patch (GPL-3.0)
-All other components are unmodified MSYS2 UCRT64 packages (see msys2-package-versions.txt);
+Expat 2.11.0 may be rebuilt with third_party/expat/CVE-2026-137992.patch;
+source: https://github.com/libexpat/libexpat commit bbdb35e85b68284cb20ad8876c56e9b80175babb.
+Other components are unmodified MSYS2 UCRT64 packages (see msys2-package-versions.txt);
 their sources are available from https://github.com/msys2/MINGW-packages and the upstream projects.
 EOF
 
