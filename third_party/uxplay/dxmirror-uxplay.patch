@@ -1,3 +1,126 @@
+diff --git a/lib/raop_rtp_mirror.c b/lib/raop_rtp_mirror.c
+index 648ee01..d338bb3 100644
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -354,8 +354,8 @@ raop_rtp_mirror_thread(void *arg)
+              * change in video format (e.g. width, height) subsequently occurs. They seem always *
+              * to be followed by a packet with a type 5 encrypted IDR VCL NAL, with an identical *
+              * timestamp.  On M1/M2 Mac clients, this type 5 NAL is prepended with a type 6 SEI  *
+-             * NAL unit.  Here we prepend the SPS+PPS NALs to the next encrypted packet, which   *
+-             * always has the same timestamp, and is (almost?) always an IDR NAL unit.           */
++             * NAL unit. Prepend the SPS/PPS to the packet with the matching timestamp or the    *
++             * next random-access picture if the timestamps differ.                             */
+ 
+             /* Unencrypted SPS/PPS packets also have image-size data in (parts of) packet[16:127] */
+ 
+@@ -393,6 +393,7 @@ raop_rtp_mirror_thread(void *arg)
+             switch (packet[4]) {
+             case  0x00:
+                 // Normal video data (VCL NAL)
++                if (!payload_size) break;
+ 
+                 // Conveniently, the video data is already stamped with the remote wall clock time,
+                 // so no additional clock syncing needed. The only thing odd here is that the video
+@@ -423,24 +424,14 @@ raop_rtp_mirror_thread(void *arg)
+                  * and now the first  encrypted packet after the  unencrypted SPS+PPS packet may also contain a SEI (type 6) NAL 
+                  * prepended to its VCL NAL.
+                  *
+-                 * A non-zero value of sps_pps_len will signal that the  previous packet contained a SPS NAL + a PPS NAL, 
+-                 * that has not yet been sent.   This will trigger prepending it to the current NAL, and sps_pps_len 
+-                 * will be set to 0 after the sps_pps-prepended packet is finalized.  */
+-
+-                if (sps_pps_len && (ntp_timestamp_raw != ntp_timestamp_nal)) {
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
+-                                   "raop_rtp_mirror: prepended sps_pps timestamp does not match timestamp of "
+-                                   "video payload\n%llu\n%llu , discarding", ntp_timestamp_raw, ntp_timestamp_nal);
+-                        sps_pps_len = 0;
+-                }
++                 * A non-zero sps_pps_len indicates pending codec headers. Reserve space to prepend
++                 * them once the decrypted picture has been checked. */
++
+                 payload_out = (unsigned char*) malloc(payload_size + sps_pps_len);
+                 if (!payload_out) {
+                     logger_log(raop_rtp_mirror->logger, LOGGER_ERR,"raop_rtp_mirror: Memory allocation failed (payload_out)");
+                     exit(1);
+                 }
+-                if (sps_pps_len) {
+-                    memcpy(payload_out, sps_pps, sps_pps_len);
+-                }
+                 payload_decrypted = payload_out + sps_pps_len;
+                 // Decrypt data: AES-CTR encryption/decryption  does not change the size of the data
+                 mirror_buffer_decrypt(raop_rtp_mirror->buffer, payload, payload_decrypted, payload_size);
+@@ -448,14 +439,21 @@ raop_rtp_mirror_thread(void *arg)
+                 // It seems the AirPlay protocol prepends NALs with their size, which we're replacing with the 4-byte
+                 // start code for the NAL Byte-Stream Format.
+                 bool valid_data = true;
++                bool has_picture = false;
++                bool random_access = false;
+                 int nalu_size = 0;
+                 int nalus_count = 0;
+                 while (nalu_size < payload_size) {
++                    int remaining = payload_size - nalu_size;
++                    int header_size = h265_video ? 2 : 1;
++                    if (remaining < 4 + header_size) {
++                        valid_data = false;
++                        break;
++                    }
+                     int nc_len = byteutils_get_int_be(payload_decrypted, nalu_size);
+                     /* nc_len is read from the payload, so it is only a
+                      * length if the unit it claims fits in what is left. */
+-                    if (nc_len < 0 || nalu_size + 4 > payload_size ||
+-                        nc_len > payload_size - nalu_size - 4) {
++                    if (nc_len < header_size || nc_len > remaining - 4) {
+                         valid_data = false;
+                         break;
+                     }
+@@ -470,9 +468,13 @@ raop_rtp_mirror_thread(void *arg)
+                     int nalu_type = 0;
+                     if (h265_video) {
+                         nalu_type = (payload_decrypted[nalu_size] >> 1) & 0x3f;   //bits 1-6 give h265 nalu-type
++                        has_picture |= nalu_type <= 31;
++                        random_access |= nalu_type >= 16 && nalu_type <= 21;  /* BLA, IDR or CRA */
+                         //logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG," h265 video, NALU type %d, size %d", nalu_type, nc_len);
+                     } else {
+                         nalu_type = payload_decrypted[nalu_size] & 0x1f;
++                        has_picture |= nalu_type >= 1 && nalu_type <= 5;
++                        random_access |= nalu_type == 5;  /* IDR */
+                         int ref_idc = (payload_decrypted[nalu_size] >> 5);
+                         switch (nalu_type) {
+                         case 14:  /* Prefix NALu , seen before all VCL Nalu's in AirMyPc */
+@@ -525,21 +527,28 @@ raop_rtp_mirror_thread(void *arg)
+                     nalu_size += nc_len;
+                 }
+                 if (nalu_size != payload_size) valid_data = false;
+-                if(!valid_data) {
++                if (!valid_data) {
+                     logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG, "nalu marked as invalid");
+-                    payload_out[0] = 1; /* mark video data as invalid h264 (failed decryption) */
++                    payload_decrypted[0] = 1; /* mark video data as invalid (failed decryption) */
++                } else if (video_stream_suspended && has_picture) {
++                    /* A real picture can resume the stream even without a separate resume marker. */
++                    raop_rtp_mirror->callbacks.video_resume(raop_rtp_mirror->callbacks.cls);
++                    video_stream_suspended = false;
+                 }
+ 
+ 		
+-                payload_decrypted = NULL;
+                 video_decode_struct video_data;
+                 video_data.is_h265 = h265_video;
+                 video_data.ntp_time_local = ntp_timestamp_local;
+                 video_data.ntp_time_remote = ntp_timestamp_remote;
+                 video_data.nal_count = nalus_count;   /*nal_count will be the number of nal units in the packet */
+                 video_data.data_len = payload_size;
+-                video_data.data = payload_out;
+-                if (sps_pps_len) {
++                video_data.data = payload_decrypted;
++                /* Keep new codec headers for the next key frame if its timestamp differs. */
++                if (valid_data && has_picture && sps_pps_len &&
++                    (ntp_timestamp_raw == ntp_timestamp_nal || random_access)) {
++                    memcpy(payload_out, sps_pps, sps_pps_len);
++                    video_data.data = payload_out;
+                     video_data.data_len += sps_pps_len;
+                     video_data.nal_count += 2;
+                     if (h265_video) {
 diff --git a/lib/mdnsd/mdnsd.c b/lib/mdnsd/mdnsd.c
 index 97a1ba6..d81baae 100644
 --- a/lib/mdnsd/mdnsd.c

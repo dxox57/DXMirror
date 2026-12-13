@@ -79,6 +79,7 @@ Bei jedem Fehler: **Diagnose → Diagnosebericht exportieren** und ZIP beilegen.
 | 17 | Minimieren | Fenster minimieren / schließen | Übertragung läuft weiter, Tray-Menü funktioniert |
 | 18 | Mehrere Adapter | VPN aktiv, Adapter in Einstellungen wählen | iPhone findet PC über gewählten Adapter |
 | 19 | Fremder PC | Installer auf PC ohne Entwicklertools | Installation und Szenarien 1–4 funktionieren |
+| 20 | iPhone-Benachrichtigung | iPhone entsperrt spiegeln, von einem zweiten Gerät eine Nachricht senden, das Banner ausblenden lassen und am iPhone scrollen. Mit H.264 und, falls unterstützt, mit H.265 wiederholen. | Das Spiegelbild läuft nach dem Banner ohne erneute AirPlay-Verbindung weiter. |
 
 ## Bekannte Einschränkungen
 

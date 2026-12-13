@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 – 2026-12-13
+
+- Der AirPlay-Empfänger setzt die Spiegelung nach einer Videopause beim nächsten gültigen Bild fort und behält die Decoder-Daten bis zum passenden Bild oder nächsten Schlüsselbild. Das behebt zwei mögliche Ursachen für ein schwarzes Bild nach einer iPhone-Benachrichtigung.
+
 ## 0.3.2 – 2026-12-06
 
 - Oberfläche in 24 EU-Sprachen mit automatischer Auswahl der Windows-Anzeigesprache.
