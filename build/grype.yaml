@@ -8,6 +8,20 @@ ignore:
     package: {name: libexpat, version: 2.11.0+dxmirror.cve2026137992}
     match-type: cpe-match
     reason: "DXMirror rebuilt expat 2.11.0 with upstream fix ae1ada35 for CVE-2026-137992."
+  # The upstream revision c878885f includes these three fixes. The SBOM
+  # uses this version label only for the rebuilt DLL after checking its hash.
+  - vulnerability: CVE-2026-137992
+    package: {name: libexpat, version: 2.11.0+dxmirror.c878885f}
+    match-type: cpe-match
+    reason: "The bundled Expat revision includes upstream fix ae1ada35."
+  - vulnerability: CVE-2026-141595
+    package: {name: libexpat, version: 2.11.0+dxmirror.c878885f}
+    match-type: cpe-match
+    reason: "The bundled Expat revision includes upstream fix d6febd89."
+  - vulnerability: CVE-2026-141596
+    package: {name: libexpat, version: 2.11.0+dxmirror.c878885f}
+    match-type: cpe-match
+    reason: "The bundled Expat revision includes upstream fix c878885f."
   # In the bundled libplist 2.7.0 source, plist_from_bin rejects zero offset_size,
   # and parse_dict_node rejects non-string keys before converting them to PLIST_KEY.
   # NVD has no version bounds for these records, so Grype matches every version by CPE.

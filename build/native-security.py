@@ -12,6 +12,7 @@ MSYS2_GITHUB = "https://github.com/msys2"
 UXPLAY_API = "https://api.github.com/repos/FDH2/UxPlay/security-advisories"
 # GStreamer also publishes vulnerabilities against its monorepo product name.
 GSTREAMER_CPE = "cpe:/a:gstreamer:gstreamer:"
+EXPAT_COMMIT = "c878885fe8fbee8b63ab2d7068be70c83cd7f1b4"
 
 
 def read_url(url, headers=None):
@@ -64,15 +65,24 @@ def native_sbom(receiver):
                 entry_version, marker, suffix = rest.partition("?")
                 if entry_version == entry["version"]:
                     identifiers.add((entry["name"], "purl", f"{prefix}@{upstream}{marker}{suffix}"))
-        patched_expat = False
-        marker = receiver / "licenses/expat-CVE-2026-137992.sha256"
-        if base == "mingw-w64-expat" and marker.exists():
-            if installed_version != "2.11.0-1":
-                raise ValueError("Unexpected expat version for backport")
-            digest = hashlib.sha256((receiver / "bin/libexpat-1.dll").read_bytes()).hexdigest()
-            if marker.read_text().strip() != digest:
-                raise ValueError("Backported expat DLL checksum mismatch")
-            patched_expat = True
+        expat_build = None
+        if base == "mingw-w64-expat":
+            expat_markers = (
+                (f"expat-{EXPAT_COMMIT}.sha256", f"dxmirror.{EXPAT_COMMIT[:8]}",
+                 "dxmirror:git-commit", EXPAT_COMMIT),
+                ("expat-CVE-2026-137992.sha256", "dxmirror.cve2026137992", "dxmirror:backport",
+                 "CVE-2026-137992:ae1ada35c87169f48202ac37b007c27c92cc5a61"),
+            )
+            for filename, version_label, property_name, property_value in expat_markers:
+                marker = receiver / "licenses" / filename
+                if marker.exists():
+                    if installed_version != "2.11.0-1":
+                        raise ValueError("Unexpected expat package version for the rebuilt DLL")
+                    digest = hashlib.sha256((receiver / "bin/libexpat-1.dll").read_bytes()).hexdigest()
+                    if marker.read_text().strip() != digest:
+                        raise ValueError("Rebuilt expat DLL checksum mismatch")
+                    expat_build = (version_label, property_name, property_value, digest)
+                    break
         if base == "mingw-w64-gstreamer" or base.startswith("mingw-w64-gst-"):
             identifiers.add(("gstreamer", "cpe", GSTREAMER_CPE + upstream))
         if not identifiers:
@@ -80,7 +90,7 @@ def native_sbom(receiver):
             identifiers.add((package, None, None))
         for index, (name, kind, identifier) in enumerate(sorted(identifiers)):
             component = {
-                "type": "library", "name": name, "version": upstream + ("+dxmirror.cve2026137992" if patched_expat else ""),
+                "type": "library", "name": name, "version": upstream,
                 "bom-ref": f"{package}:{index}",
                 "properties": [
                     {"name": "msys2:pkgbase", "value": base},
@@ -88,8 +98,10 @@ def native_sbom(receiver):
                     {"name": "dxmirror:msys2-version", "value": installed_version},
                 ],
             }
-            if patched_expat:
-                component["properties"].append({"name": "dxmirror:backport", "value": "CVE-2026-137992:ae1ada35c87169f48202ac37b007c27c92cc5a61"})
+            if expat_build:
+                version_label, property_name, property_value, digest = expat_build
+                component["version"] = f"{upstream}+{version_label}"
+                component["properties"].append({"name": property_name, "value": property_value})
                 component["hashes"] = [{"alg": "SHA-256", "content": digest}]
             if kind:
                 component[kind] = identifier

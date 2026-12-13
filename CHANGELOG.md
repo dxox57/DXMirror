@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 – 2026-12-13
+
+- Enthält die AirPlay-Korrektur aus 0.3.3 und aktualisiert die mitgelieferte Expat-Bibliothek mit den Korrekturen für CVE-2026-141595 und CVE-2026-141596.
+
 ## 0.3.3 – 2026-12-13
 
 - Der AirPlay-Empfänger setzt die Spiegelung nach einer Videopause beim nächsten gültigen Bild fort und behält die Decoder-Daten bis zum passenden Bild oder nächsten Schlüsselbild. Das behebt zwei mögliche Ursachen für ein schwarzes Bild nach einer iPhone-Benachrichtigung.
